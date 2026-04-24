@@ -1,0 +1,55 @@
+﻿@page
+@model Front_End_C_.Pages.LoginPageModel
+@{
+	Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Login - Constela</title>
+    <link rel="icon" type="image/png" href="Icons/3nd Vulpe.png">
+    <link rel="stylesheet" href="Css/LoginStyle.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+    <div class="login-container">
+        <div class="greetings">
+            <div class="brand">
+                <h1><span class="moon">0</span>Constela<span class="moon">V</span></h1>
+            </div>
+            <p class="subheader">Junte-se a maior comunidade de todas as galáxias!</p>
+        </div>
+        <div class="form">
+            <form class="login-form" method="post">
+                <input type="hidden" name="jazoest" value="2927" autocomplete="off">
+                <input type="hidden" name="lsd" value="AVqml5ne6H8" autocomplete="off">
+                <div>
+                    <div class="input-field">
+                        <div class="input-box">
+                            <input type="text" class="input-text" name="Username" placeholder="Login" autofocus="1" aria-label="Login">
+                            <i class='bx bxs-user'></i>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <div class="input-box">
+                            <input type="password" class="input-text password" name="password" placeholder="Senha" aria-label="Senha">
+                            <i class='bx bxs-lock-alt'></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="forgot-password">
+                    <a href="#">Esqueceu a senha?</a>
+                </div>
+                <div class="submit-btn">
+                    <button value="1" class="btn-login" asp-page-handler="Login" type="submit">Entrar</button>
+                </div>
+                <div class="signup">
+                    <p>Não possui uma conta? <a href="#">Registre-se</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
