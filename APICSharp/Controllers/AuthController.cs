@@ -45,7 +45,7 @@ namespace C__API.Controllers
 
         [AllowAnonymous]
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody]User user)
+        public async Task<IActionResult> Register([FromBody] User user)
         {
             var javaRegisterUrl = $"{AppConstants.JavaApiUrl}/auth/register";
 
