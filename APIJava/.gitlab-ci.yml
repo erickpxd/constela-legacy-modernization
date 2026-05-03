@@ -1,0 +1,24 @@
+stages:
+  - test
+
+variables:
+  MAVEN_CLI_OPTS: "-B -e -V"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+cache:
+  paths:
+    - .m2/repository
+
+before_script:
+  - java -version
+  - mvn -v
+
+test_job:
+  stage: test
+  image: maven:3.9-eclipse-temurin-19  # Maven + Java 19 (ajustado pro seu projeto)
+  script:
+    - mvn $MAVEN_CLI_OPTS clean test
+  only:
+    refs:
+      - merge_requests
+      - main

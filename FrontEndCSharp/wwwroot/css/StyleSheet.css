@@ -1,0 +1,150 @@
+﻿@font-face {
+    font-family: starbim;
+    src: url('../Fonts/Starbim.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: space-time;
+    src: url('../Fonts/spacetime-regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: kr-crescent-moons;
+    src: url('../Fonts/KR Crescent Moons.TTF') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.dark-mode {
+    background-color: #0e1113;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f4;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    margin-bottom: 60px;
+}
+
+header {
+    background-color: #25292e;
+    width: 100%;
+    height: 50px;
+    color: white;
+    padding: 5px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 99;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.dark header {
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.2);
+}
+
+header .left, header .center, header .right {
+    display: flex;
+    align-items: center;
+}
+
+header h1 {
+    font-size: 1.2em;
+    margin: 0;
+}
+
+header .left img {
+    width: 36px;
+    background-color: transparent;
+}
+
+.logo-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+}
+
+header p {
+    font-size: 1em;
+    color: #ecf0f1;
+    margin: 0;
+    padding: 0 10px;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-wrapper input[type="search"] {
+    padding-left: 35px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    font-size: 0.9em;
+    border: none;
+    border-radius: 15px;
+    outline: none;
+    width: 300px;
+}
+
+.input-wrapper .input-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    fill: #888;
+    pointer-events: none;
+}
+
+.btn-login {
+    background-color: #ffd635;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    margin-left: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: black;
+}
+
+.btn-login:hover {
+    background: radial-gradient(circle, #f39c12 65%, #2c3e50 100%);
+}
+
+header .left h1 {
+    font-family: space-time, sans-serif;
+    font-weight: bold;
+    font-size: 22px;
+    margin-left: 10px;
+    color: lightblue;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    transition: fill 0.3s ease;
+    margin-left: 10px; 
+}
+
+.hidden {
+    display: none;
+}
