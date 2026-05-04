@@ -88,7 +88,9 @@ public class UsersService implements UserDetailsService {
                 .orElseThrow(() -> new IllegalArgumentException("User with this ID does not exist"));
     }
 
-
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
 
     public void validateUser(User user) {
         if (user == null) {
@@ -123,7 +125,5 @@ public class UsersService implements UserDetailsService {
                 .authorities("USER")
                 .build();
     }
-
-
 
 }
