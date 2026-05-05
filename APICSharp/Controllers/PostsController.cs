@@ -68,5 +68,20 @@ namespace C__API.Controllers
                 Claims = User.Claims.Select(c => new { c.Type, c.Value })
             });
         }
+        
+        [HttpGet("user/{username}")]
+        [Authorize]
+        public async Task<ActionResult<IEnumerable<Post>>> GetPostsByUsername(string username)
+        {
+            var posts = await _context.Posts
+                .Where(p => p.Username == username)
+                .ToListAsync();
+
+            if (posts == null || posts.Count == 0)
+                return NotFound($"Nenhum post encontrado para o usuário '{username}'.");
+
+            return Ok(posts);
+        }
+
     }
 }
