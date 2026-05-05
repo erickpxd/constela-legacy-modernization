@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+
+**/target/
+
+.idea/
+*.iml
+
+*.user
+*.suo
+*.rsuser
