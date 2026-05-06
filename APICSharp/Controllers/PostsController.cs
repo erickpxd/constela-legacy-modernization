@@ -20,10 +20,26 @@ namespace C__API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Post>>> GetPosts()
+        public async Task<ActionResult<IEnumerable<PostWithLikesDto>>> GetPosts()
         {
-            return await _context.Posts.ToListAsync();
+            var posts = await _context.Posts
+                .Include(p => p.Likes)
+                .ToListAsync();
+
+            var result = posts.Select(p => new PostWithLikesDto
+            {
+                Id = p.Id,
+                Title = p.Title,
+                Content = p.Content,
+                Username = p.Username,
+                CreatedAt = p.CreatedAt,
+                LikedBy = p.Likes.Select(l => l.Username).ToList()
+            }).ToList();
+
+            return Ok(result);
         }
+
+
 
         [HttpPost]
         public async Task<ActionResult<Post>> CreatePost(Post post)
@@ -81,6 +97,36 @@ namespace C__API.Controllers
                 return NotFound($"Nenhum post encontrado para o usuário '{username}'.");
 
             return Ok(posts);
+        }
+
+        [HttpPost("{id}/like")]
+        public async Task<IActionResult> ToggleLikePost(int id)
+        {
+            var username = User.Identity?.Name;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized();
+
+            var post = await _context.Posts
+                .Include(p => p.Likes)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (post == null)
+                return NotFound();
+
+            var existingLike = post.Likes.FirstOrDefault(l => l.Username == username);
+
+            if (existingLike != null)
+            {
+                // Descurtir
+                _context.Likes.Remove(existingLike);
+                await _context.SaveChangesAsync();
+                return Ok("Curtida removida com sucesso.");
+            }
+
+            // Curtir
+            post.Likes.Add(new Like { Username = username, PostId = id });
+            await _context.SaveChangesAsync();
+            return Ok("Post curtido com sucesso.");
         }
 
     }

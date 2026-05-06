@@ -6,27 +6,28 @@
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 }
 
+
 <h2 class="page-title">Últimos Posts</h2>
 
 <div class="posts-container">
-    @foreach (var post in Model.Posts.OrderByDescending(p => p.CreatedAt))
+    @foreach (var post in Model.Posts)
     {
+        var userHasLiked = post.LikedBy.Contains(Model.LoggedUsername);
         <div class="card">
             <div class="card-body">
-                <h4 class="card-title">
-                    @((post.Title?.Length > 80) ? post.Title.Substring(0, 80) + "..." : post.Title)
-                </h4>
-                <p class="card-text">
-                    @((post.Content?.Length > 200) ? post.Content.Substring(0, 200) + "..." : post.Content)
-                </p>
+                <h3 class="card-title">@post.Title</h3>
+                <p class="card-text">@post.Content</p>
                 <div class="card-footer">
-                    <div>
-                        <i class='bx bx-user'></i>
-                        <span><strong>@post.Username</strong></span>
-                    </div>
-                    <span class="date">@post.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                    <span>Postado por: @post.Username</span>
+                    <form method="post" asp-page-handler="Like" asp-route-id="@post.Id">
+                        <button type="submit"
+                                style="background-color:@(userHasLiked ? "#007bff" : "#ccc"); color:white; border:none; padding: 0.3rem 0.8rem; border-radius:5px;">
+                            ❤️ @post.LikedBy.Count
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
+        Console.WriteLine($"Post {post.Id} tem {post.LikedBy.Count} curtidas");
     }
 </div>

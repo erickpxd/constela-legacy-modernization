@@ -19,5 +19,7 @@ namespace C__API.Models
 
         [Column("username")]
         public string Username { get; set; }
+
+        public List<Like> Likes { get; set; } = new();
     }
 }
