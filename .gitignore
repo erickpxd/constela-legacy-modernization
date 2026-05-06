@@ -4,6 +4,7 @@
 **/target/
 
 **/.idea/
+**/.vs/
 *.iml
 
 *.user
