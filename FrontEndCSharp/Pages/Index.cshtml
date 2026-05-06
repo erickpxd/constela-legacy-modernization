@@ -20,9 +20,8 @@
                 <div class="card-footer">
                     <span>Postado por: @post.Username</span>
                     <form method="post" asp-page-handler="Like" asp-route-id="@post.Id">
-                        <button type="submit"
-                                style="background-color:@(userHasLiked ? "#007bff" : "#ccc"); color:white; border:none; padding: 0.3rem 0.8rem; border-radius:5px;">
-                            ❤️ @post.LikedBy.Count
+                        <button type="submit" class="like-button @(userHasLiked ? "liked" : "unliked")">
+                            <i class='bx bxs-heart heart-icon @(userHasLiked ? "liked" : "")'></i> @post.LikedBy.Count
                         </button>
                     </form>
                 </div>

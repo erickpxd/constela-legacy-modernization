@@ -15,6 +15,8 @@ namespace Front_End_C_.Pages
         public string Username { get; set; }
         [BindProperty]
         public string Password { get; set; }
+        [BindProperty(SupportsGet = true)]
+        public string? ErrorMessage { get; set; }
 
         public LoginPageModel(HttpClient httpClient)
         {
@@ -60,7 +62,8 @@ namespace Front_End_C_.Pages
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, "Login inválido");
+                    ErrorMessage = "Usuário ou senha inválidos.";
+                    return Page();
                 }
             }
             catch (Exception ex)
