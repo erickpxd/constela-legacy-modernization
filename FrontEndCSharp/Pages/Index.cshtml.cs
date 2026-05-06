@@ -19,10 +19,10 @@ namespace Front_End_C_.Pages
 
         public string LoggedUsername { get; set; }
 
-        public async Task OnGetAsync()
+        public async Task<IActionResult> OnGetAsync()
         {
             var token = Request.Cookies["access_token"];
-            if (string.IsNullOrEmpty(token)) return;
+            if (string.IsNullOrEmpty(token)) return RedirectToPage("/LoginPage");
 
             _httpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
@@ -52,7 +52,7 @@ namespace Front_End_C_.Pages
                 if (result != null)
                     Posts = result;
             }
-            
+            return Page();
         }
 
         public class UserInfo
