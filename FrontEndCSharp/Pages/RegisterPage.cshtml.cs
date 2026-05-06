@@ -71,7 +71,7 @@ namespace Front_End_C_.Pages
                 ModelState.AddModelError(string.Empty, "Erro ao fazer o login.\n" + ex.Message);
             }
 
-            return Page();
+            return RedirectToPage("/LoginPage");
         }
 
         public class TokenResponse
