@@ -11,12 +11,26 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
 
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: sd5
+      MONGO_INITDB_DATABASE: sd3
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
   api-java:
     build:
       context: ./APIJava
     container_name: API-Java
     depends_on:
       - mysql
+      - mongo
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sd3
       SPRING_DATASOURCE_USERNAME: root
@@ -24,32 +38,33 @@ services:
     ports:
       - "8080:8080"
 
-  csharp-backend:
-    build:
-      context: ./APICSharp
-    container_name: Csharp-Backend
-    depends_on:
-      - api-java
-      - mysql
-    environment:
-      ConnectionStrings__DefaultConnection: Server=mysql;Database=sd3;User=root;Password=123456;
-      API_JAVA_BASE_URL: http://api-java:8080
-    ports:
-      - "5062:5062"
-      - "7049:7049"
-
-  csharp-frontend:
-    build:
-      context: ./FrontEndCSharp
-    container_name: Csharp-Frontend
-    depends_on:
-      - csharp-backend
-    environment:
-      BACKEND_HTTP_URL: http://csharp-backend:5062
-      BACKEND_HTTPS_URL: https://csharp-backend:7049
-    ports:
-      - "7193:7193"
-      - "7194:7194"
+#  csharp-backend:
+#    build:
+#      context: ./APICSharp
+#    container_name: Csharp-Backend
+#    depends_on:
+#      - api-java
+#      - mysql
+#    environment:
+#      ConnectionStrings__DefaultConnection: Server=mysql;Database=sd3;User=root;Password=123456;
+#      API_JAVA_BASE_URL: http://api-java:8080
+#    ports:
+#      - "5062:5062"
+#      - "7049:7049"
+#
+#  csharp-frontend:
+#    build:
+#      context: ./FrontEndCSharp
+#    container_name: Csharp-Frontend
+#    depends_on:
+#      - csharp-backend
+#    environment:
+#      BACKEND_HTTP_URL: http://csharp-backend:5062
+#      BACKEND_HTTPS_URL: https://csharp-backend:7049
+#    ports:
+#      - "7193:7193"
+#      - "7194:7194"
 
 volumes:
   mysql-data:
+  mongo-data:

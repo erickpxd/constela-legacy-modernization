@@ -1,0 +1,35 @@
+@page
+@model Front_End_C_.Pages.MyPosts
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/MyPosts.css">
+}
+
+<!DOCTYPE html>
+
+<div class="posts-container">
+    @foreach (var post in Model.UserPosts.OrderByDescending(p => p.CreatedAt))
+    {
+        <div class="card">
+            <div class="card-body">
+                <form method="post" asp-page-handler="Delete" asp-route-id="@post.Id" class="delete-form">
+                    <button type="submit" title="Excluir" class="delete-btn">✕</button>
+                </form>
+
+                <h4 class="card-title">
+                    @((post.Title?.Length > 80) ? post.Title.Substring(0, 80) + "..." : post.Title)
+                </h4>
+                <p class="card-text">
+                    @((post.Content?.Length > 200) ? post.Content.Substring(0, 200) + "..." : post.Content)
+                </p>
+                <div class="card-footer">
+                    <div>
+                        <i class='bx bx-user'></i>
+                        <span><strong>@post.Username</strong></span>
+                    </div>
+                    <span class="date">@post.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>
