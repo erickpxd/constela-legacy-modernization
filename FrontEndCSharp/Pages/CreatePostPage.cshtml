@@ -11,18 +11,34 @@
     <form method="post">
         <div class="form-group">
             <label for="Title">Título</label>
-            <input class="form-control" maxlength="100" required name="Title"/>
+            <input class="form-control" maxlength="100" required name="Title" value="@Model.Title"/>
         </div>
 
         <div class="form-group">
             <label for="Content">Conteúdo</label>
-            <textarea class="form-control" rows="6" maxlength="1000" required name="Content"></textarea>
+            <textarea class="form-control" rows="6" maxlength="1000" required name="Content">@Model.Content</textarea>
         </div>
-        
+
+        <div class="form-group">
+            <label for="Topic">Tópico</label>
+            <select class="form-control" required name="Topic">
+                <option value="">-- Selecione um tópico --</option>
+                <option value="Tecnologia">Tecnologia</option>
+                <option value="Educação">Educação</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Ciência">Ciência</option>
+                <option value="Esportes">Esportes</option>
+                <option value="Política">Política</option>
+                <option value="Entretenimento">Entretenimento</option>
+                <option value="Negócios">Negócios</option>
+                <option value="Meio Ambiente">Meio Ambiente</option>
+                <option value="Arte">Arte</option>
+            </select>
+        </div>
+
         <div class="form-footer">
             <button type="submit" class="submit-button">Publicar</button>
             <h1 class="author-name">Criado por: @ViewData["Username"]</h1>
-
         </div>
     </form>
 </div>

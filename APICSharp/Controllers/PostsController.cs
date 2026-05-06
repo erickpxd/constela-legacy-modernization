@@ -33,6 +33,7 @@ namespace C__API.Controllers
                 Content = p.Content,
                 Username = p.Username,
                 CreatedAt = p.CreatedAt,
+                Topic = p.Topic,
                 LikedBy = p.Likes.Select(l => l.Username).ToList()
             }).ToList();
 

@@ -23,6 +23,9 @@ namespace Front_End_C_.Pages
         [BindProperty]
         public string Content { get; set; }
 
+        [BindProperty]
+        public string Topic { get; set; }
+
         public IActionResult OnGet()
         {
             var token = Request.Cookies["access_token"];
@@ -32,14 +35,13 @@ namespace Front_End_C_.Pages
                 return RedirectToPage("/LoginPage");
             }
 
-            // Lê o token JWT para extrair o username
             var handler = new JwtSecurityTokenHandler();
             var jwtToken = handler.ReadJwtToken(token);
 
             var username = jwtToken.Claims
                 .FirstOrDefault(c =>
                     c.Type == ClaimTypes.Name ||
-                    c.Type == "username" || 
+                    c.Type == "username" ||
                     c.Type == "sub"
                 )?.Value;
 
@@ -49,51 +51,51 @@ namespace Front_End_C_.Pages
                 return RedirectToPage("/LoginPage");
             }
 
-            // Passa o nome de usuário para a view
             ViewData["Username"] = username;
-
             return Page();
         }
 
-
         public async Task<IActionResult> OnPostAsync()
         {
+            var token = Request.Cookies["access_token"];
+            if (string.IsNullOrEmpty(token))
+                return RedirectToPage("/LoginPage");
+
+            var handler = new JwtSecurityTokenHandler();
+            var jwtToken = handler.ReadJwtToken(token);
+
+            var username = jwtToken.Claims
+                .FirstOrDefault(c =>
+                    c.Type == ClaimTypes.Name ||
+                    c.Type == "username" ||
+                    c.Type == "sub"
+                )?.Value;
+
+            if (string.IsNullOrEmpty(username))
+            {
+                TempData["ErrorMessage"] = "Usuário inválido no token.";
+                return RedirectToPage("/LoginPage");
+            }
+
+            if (string.IsNullOrWhiteSpace(Title) || string.IsNullOrWhiteSpace(Content) || string.IsNullOrWhiteSpace(Topic))
+            {
+                ModelState.AddModelError(string.Empty, "Todos os campos são obrigatórios.");
+                return Page();
+            }
+
+            var post = new
+            {
+                Title,
+                Content,
+                Topic,
+                Username = username
+            };
+
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
             try
             {
-                var token = Request.Cookies["access_token"];
-
-                if (string.IsNullOrEmpty(token))
-                    return RedirectToPage("/LoginPage");
-
-                // Lê o token JWT para extrair o username
-                var handler = new JwtSecurityTokenHandler();
-                var jwtToken = handler.ReadJwtToken(token);
-
-                var username = jwtToken.Claims
-                    .FirstOrDefault(c =>
-                        c.Type == ClaimTypes.Name ||
-                        c.Type == "username" || 
-                        c.Type == "sub" // compatível com API Java
-                    )?.Value;
-
-                if (string.IsNullOrEmpty(username))
-                {
-                    TempData["ErrorMessage"] = "Usuário inválido no token.";
-                    return RedirectToPage("/LoginPage");
-                }
-
-                var post = new
-                {
-                    Title,
-                    Content,
-                    Username = username
-                };
-
-                _httpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", token);
-
-                var response = await _httpClient.PostAsJsonAsync(
-                    $"{AppConstants.BaseHttpsUrl}/api/Posts", post);
+                var response = await _httpClient.PostAsJsonAsync($"{AppConstants.BaseHttpsUrl}/api/Posts", post);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -103,13 +105,13 @@ namespace Front_End_C_.Pages
 
                 var errorMsg = await response.Content.ReadAsStringAsync();
                 ModelState.AddModelError(string.Empty, $"Erro ao criar post: {errorMsg}");
-                return Page();
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, $"Erro inesperado: {ex.Message}");
-                return Page();
             }
+
+            return Page();
         }
     }
 }

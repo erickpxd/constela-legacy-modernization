@@ -32,6 +32,9 @@ public class Post {
     @Column(name = "Username", nullable = false)
     private String username;
 
+    @Column(name = "topic", nullable = false)
+    private String topic;
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Like> likes = new ArrayList<>();
 }
