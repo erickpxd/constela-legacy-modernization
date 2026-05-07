@@ -1,4 +1,5 @@
 ﻿@page
+@using Front_End_C_.Utils
 @model IndexModel
 
 @section Styles {
@@ -6,6 +7,9 @@
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 }
 
+@section Scripts {
+    <script src="~/js/likeScript.js" asp-append-version="true"></script>
+}
 
 <h2 class="page-title">Últimos Posts</h2>
 
@@ -15,18 +19,18 @@
         var userHasLiked = post.LikedBy.Contains(Model.LoggedUsername);
         <div class="card">
             <div class="card-body">
-                <h3 class="card-title">@post.Title</h3>
-                <p class="card-text">@post.Content</p>
+                <h3 class="card-title">
+                    <a asp-page="/PostDetails" asp-route-id="@post.Id" class="post-link">@post.Title</a>
+                </h3>
+                <p class="card-text">@Html.Raw(post.Content?.TrimStart().Replace("\n", "<br />"))</p>
                 <div class="card-footer">
                     <span>Postado por: @post.Username</span>
-                    <form method="post" asp-page-handler="Like" asp-route-id="@post.Id">
-                        <button type="submit" class="like-button @(userHasLiked ? "liked" : "unliked")">
-                            <i class='bx bxs-heart heart-icon @(userHasLiked ? "liked" : "")'></i> @post.LikedBy.Count
-                        </button>
-                    </form>
+                    <button type="button" class="like-button @(userHasLiked ? "liked" : "unliked")" onclick="likePost(@post.Id)">
+                        <i class='bx bxs-heart heart-icon @(userHasLiked ? "liked" : "")'></i>
+                        <span id="like-count-@post.Id">@post.LikedBy.Count</span>
+                    </button>
                 </div>
             </div>
         </div>
-        Console.WriteLine($"Post {post.Id} tem {post.LikedBy.Count} curtidas");
     }
 </div>

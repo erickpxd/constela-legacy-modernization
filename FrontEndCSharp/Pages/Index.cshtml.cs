@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
-using C__API.Utils;
+using Front_End_C_.Models;
+using Front_End_C_.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -55,13 +56,7 @@ namespace Front_End_C_.Pages
             return Page();
         }
 
-        public class UserInfo
-        {
-            public string IdentityName { get; set; }
-            public object Claims { get; set; }
-        }
-
-
+        //Tive que mudar o funcionamento deste para ao invés de ser usado com forms ser usado como fetch AJAX JS para que eu bloqueie a interação de att pagina
         public async Task<IActionResult> OnPostLikeAsync(int id)
         {
             var token = Request.Cookies["access_token"];
@@ -70,22 +65,25 @@ namespace Front_End_C_.Pages
             _httpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 
-            await _httpClient.PostAsync($"{AppConstants.BaseHttpsUrl}/api/Posts/{id}/like", null);
+            var response = await _httpClient.PostAsync($"{AppConstants.BaseHttpsUrl}/api/Posts/{id}/like", null);
 
-            return RedirectToPage();
+            if (response.IsSuccessStatusCode)
+            {
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var result = JsonSerializer.Deserialize<LikeResponseDto>(jsonResponse, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
 
+                return new JsonResult(new
+                {
+                    newLikeCount = result.NewLikeCount,
+                    userHasLiked = result.UserHasLiked
+                });
+            }
+            return new JsonResult(new { success = false });
         }
 
 
-        
-        public class PostDto
-        {
-            public int Id { get; set; }
-            public string Title { get; set; }
-            public string Content { get; set; }
-            public string Username { get; set; }
-            public DateTime CreatedAt { get; set; }
-            public List<string> LikedBy { get; set; } = new();
-        }
     }
 }

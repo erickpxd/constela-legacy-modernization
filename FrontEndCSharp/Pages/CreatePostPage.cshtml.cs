@@ -4,7 +4,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Net.Http.Json;
-using C__API.Utils;
+using Front_End_C_.Utils;
 
 namespace Front_End_C_.Pages
 {

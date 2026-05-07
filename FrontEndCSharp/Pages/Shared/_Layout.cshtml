@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Front_End_C_.Utils
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -93,6 +94,13 @@
         }
     </script>
 
+    <script>
+        const apiBaseUrl = '@AppConstants.BaseHttpsUrl';
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
+</body>
+<body data-token="@Context.Request.Cookies["access_token"]">
+    @RenderBody()
 </body>
 </html>

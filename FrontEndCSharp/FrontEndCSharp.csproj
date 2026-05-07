@@ -7,6 +7,10 @@
     <RootNamespace>Front_End_C_</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Models\Models.cs" />
+  </ItemGroup>
+
   <!--Isso aqui é importante para que o appconstants funcione bem, 
   ele copia o appsettings.json para dentro do build -->
   <ItemGroup>

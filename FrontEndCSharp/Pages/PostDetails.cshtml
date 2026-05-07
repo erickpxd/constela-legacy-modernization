@@ -1,0 +1,34 @@
+﻿@page "{id:int}"
+@using Front_End_C_.Utils
+@model PostDetailsModel
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/PostDetails.css" />
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="~/js/likeScript.js" asp-append-version="true"></script>
+}
+
+<div class="post-details-container">
+    <h1 class="post-title">@Model.Post.Title</h1>
+
+    <div class="post-content">
+        @Html.Raw(Model.Post.Content?.TrimStart().Replace("\n", "<br />"))
+    </div>
+
+    <div class="post-meta">
+        <span>Postado por: @Model.Post.Username</span>
+        <span>Publicado em: @Model.Post.CreatedAt.ToString("dd/MM/yyyy")</span>
+    </div>
+
+<div class="like-section">
+    <button id="like-button-@Model.Post.Id" 
+            class="like-button @(Model.UserHasLiked ? "liked" : "unliked")" 
+            onclick="likePost(@Model.Post.Id)">
+        <i class='bx bxs-heart heart-icon @(Model.UserHasLiked ? "liked" : "")'></i>
+        <span id="like-count-@Model.Post.Id">@Model.Post.LikedBy.Count</span>
+    </button>
+</div>
+</div>
