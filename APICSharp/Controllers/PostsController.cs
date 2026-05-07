@@ -157,5 +157,35 @@ namespace C__API.Controllers
             });
         }
 
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchPosts([FromQuery] SearchRequestDto searchRequest)
+        {
+            if (string.IsNullOrEmpty(searchRequest.Query) && string.IsNullOrEmpty(searchRequest.Category))
+            {
+                return BadRequest("Please provide a search query or category.");
+            }
+
+            var query = _context.Posts.AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchRequest.Query))
+            {
+                query = query.Where(p => p.Title.Contains(searchRequest.Query));
+            }
+
+            if (!string.IsNullOrEmpty(searchRequest.Category))
+            {
+                query = query.Where(p => p.Topic.Contains(searchRequest.Category));
+            }
+
+            var result = await query.ToListAsync();
+
+            if (result.Any())
+            {
+                return Ok(result);
+            }
+
+            return NotFound("No posts found.");
+        }
+
     }
 }

@@ -83,7 +83,5 @@ namespace Front_End_C_.Pages
             }
             return new JsonResult(new { success = false });
         }
-
-
     }
 }

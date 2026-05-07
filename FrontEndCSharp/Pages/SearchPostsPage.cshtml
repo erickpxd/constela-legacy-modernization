@@ -1,0 +1,38 @@
+﻿@page
+@model Front_End_C_.Pages.SearchPostsPageModel
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/PostsPage.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+}
+
+@section Scripts {
+    <script src="~/js/likeScript.js" asp-append-version="true"></script>
+}
+
+<h2 class="page-title">Resultados Encontrados</h2>
+
+<div class="posts-container">
+    @foreach (var post in Model.Results)
+    {
+        var userHasLiked = post.LikedBy.Contains(Model.LoggedUsername);
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a asp-page="/PostDetails" asp-route-id="@post.Id" class="post-link">@post.Title</a>
+                </h3>
+                <p class="card-text">@Html.Raw(post.Content?.TrimStart().Replace("\n", "<br />"))</p>
+                <div class="card-footer">
+                    <span>
+                        Postado por <strong>@post.Username</strong> em
+                        <time datetime="@post.CreatedAt.ToString("o")">@post.CreatedAt.ToString("dd/MM/yyyy 'às' HH:mm")</time>
+                    </span>
+                    <button type="button" class="like-button @(userHasLiked ? "liked" : "unliked")" onclick="likePost(@post.Id)">
+                        <i class='bx bxs-heart heart-icon @(userHasLiked ? "liked" : "")'></i>
+                        <span id="like-count-@post.Id">@post.LikedBy.Count</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
