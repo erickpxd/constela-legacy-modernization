@@ -24,7 +24,9 @@
                 </h3>
                 <p class="card-text">@Html.Raw(post.Content?.TrimStart().Replace("\n", "<br />"))</p>
                 <div class="card-footer">
-                    <span>Postado por: @post.Username</span>
+                    <span>Postado por <strong>@post.Username</strong> em 
+                        <time datetime="@post.CreatedAt.ToString("o")">@post.CreatedAt.ToString("dd/MM/yyyy 'às' HH:mm")</time>
+                    </span>
                     <button type="button" class="like-button @(userHasLiked ? "liked" : "unliked")" onclick="likePost(@post.Id)">
                         <i class='bx bxs-heart heart-icon @(userHasLiked ? "liked" : "")'></i>
                         <span id="like-count-@post.Id">@post.LikedBy.Count</span>
