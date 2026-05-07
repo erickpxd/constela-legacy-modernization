@@ -23,6 +23,13 @@ namespace Front_End_C_.Pages
             _httpClient = httpClient;
         }
 
+        public IActionResult OnGet()
+        {
+            var token = Request.Cookies["access_token"];
+            if (!string.IsNullOrEmpty(token)) return RedirectToPage("/Index");
+            return Page();
+        }
+
         public async Task<IActionResult> OnPostRegister()
         {
             try
