@@ -89,6 +89,17 @@
     animation: pop 0.3s ease;
 }
 
+.post-link {
+    text-decoration: none;
+    color: rgba(0,0,0,1);
+    transition: color 0.2s ease;
+}
+
+.post-link:hover {
+    text-decoration: underline;
+    color: #0056b3;
+}
+
 @keyframes pop {
     0% {
         transform: scale(1);
