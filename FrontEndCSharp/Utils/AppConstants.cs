@@ -1,7 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
-
-
-namespace C__API.Utils;
+namespace Front_End_C_.Utils;
 
 public static class AppConstants
 {

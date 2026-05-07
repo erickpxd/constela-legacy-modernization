@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Front_End_C_.Utils
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -6,6 +7,7 @@
     <link rel="stylesheet" href="~/css/StyleSheet.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="icon" type="image/png" href="~/Icons/3nd Vulpe.png" />
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     @RenderSection("Styles", required: false)
 </head>
 <body>
@@ -29,6 +31,13 @@
         </div>
 
         <div class="right">
+            <div class="create-div">
+                <a asp-page="/createpostpage">
+                    <i class='bx bx-plus'></i>
+                    <h2>Create</h2>
+                </a>
+            </div>
+
             <div onclick="toggleIcon()">
                 <!-- Sun -->
                 <svg id="icon1" class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="Yellow">
@@ -85,6 +94,13 @@
         }
     </script>
 
+    <script>
+        const apiBaseUrl = '@AppConstants.BaseHttpsUrl';
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
+</body>
+<body data-token="@Context.Request.Cookies["access_token"]">
+    @RenderBody()
 </body>
 </html>

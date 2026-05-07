@@ -1,7 +1,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
-using C__API.Utils;
+using Front_End_C_.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -15,10 +15,19 @@ namespace Front_End_C_.Pages
         public string Username { get; set; }
         [BindProperty]
         public string Password { get; set; }
+        [BindProperty(SupportsGet = true)]
+        public string? ErrorMessage { get; set; }
 
         public LoginPageModel(HttpClient httpClient)
         {
             _httpClient = httpClient;
+        }
+
+        public IActionResult OnGet()
+        {
+            var token = Request.Cookies["access_token"];
+            if (!string.IsNullOrEmpty(token)) return RedirectToPage("/Index");
+            return Page();
         }
 
         public async Task<IActionResult> OnPostLogin()
@@ -60,7 +69,8 @@ namespace Front_End_C_.Pages
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, "Login inválido");
+                    ErrorMessage = "Usuário ou senha inválidos.";
+                    return Page();
                 }
             }
             catch (Exception ex)

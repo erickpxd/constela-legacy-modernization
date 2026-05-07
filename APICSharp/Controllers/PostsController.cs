@@ -40,7 +40,25 @@ namespace C__API.Controllers
             return Ok(result);
         }
 
+        [HttpGet("{id}")]
+        public async Task<ActionResult<IEnumerable<PostWithLikesDto>>> GetPostsById(int id)
+        {
+            var post = await _context.Posts
+                .Include(p => p.Likes)
+                .FirstOrDefaultAsync(p => p.Id == id);
 
+            var result = new PostWithLikesDto
+            {
+                Id = post.Id,
+                Title = post.Title,
+                Content = post.Content,
+                Username = post.Username,
+                CreatedAt = post.CreatedAt,
+                LikedBy = post.Likes.Select(l => l.Username).ToList()
+            };
+
+            return Ok(result);
+        }
 
         [HttpPost]
         public async Task<ActionResult<Post>> CreatePost(Post post)
@@ -101,6 +119,7 @@ namespace C__API.Controllers
         }
 
         [HttpPost("{id}/like")]
+        [Authorize]
         public async Task<IActionResult> ToggleLikePost(int id)
         {
             var username = User.Identity?.Name;
@@ -121,13 +140,21 @@ namespace C__API.Controllers
                 // Descurtir
                 _context.Likes.Remove(existingLike);
                 await _context.SaveChangesAsync();
-                return Ok("Curtida removida com sucesso.");
+                return Ok(new
+                {
+                    newLikeCount = post.Likes.Count,
+                    userHasLiked = false
+                });
             }
 
             // Curtir
             post.Likes.Add(new Like { Username = username, PostId = id });
             await _context.SaveChangesAsync();
-            return Ok("Post curtido com sucesso.");
+            return Ok(new
+            {
+                newLikeCount = post.Likes.Count,
+                userHasLiked = true
+            });
         }
 
     }

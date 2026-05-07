@@ -1,7 +1,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
-using C__API.Utils;
+using Front_End_C_.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -21,6 +21,13 @@ namespace Front_End_C_.Pages
         public RegisterPageModel(HttpClient httpClient)
         {
             _httpClient = httpClient;
+        }
+
+        public IActionResult OnGet()
+        {
+            var token = Request.Cookies["access_token"];
+            if (!string.IsNullOrEmpty(token)) return RedirectToPage("/Index");
+            return Page();
         }
 
         public async Task<IActionResult> OnPostRegister()
@@ -71,7 +78,7 @@ namespace Front_End_C_.Pages
                 ModelState.AddModelError(string.Empty, "Erro ao fazer o login.\n" + ex.Message);
             }
 
-            return Page();
+            return RedirectToPage("/LoginPage");
         }
 
         public class TokenResponse
