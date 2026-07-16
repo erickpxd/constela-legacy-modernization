@@ -1,93 +1,237 @@
-# Projeto-Capstone-ds3-sessao-c-grupo-1
+# Constela
 
+Constela é uma plataforma web de publicações construída durante a modernização de uma aplicação legada Java. O projeto começou como um CRUD de usuários executado por linha de comando e conectado ao MySQL. Ao longo da evolução, o legado foi transformado em uma API Spring Boot, recebeu autenticação JWT e passou a copiar os usuários para o MongoDB.
 
+Sobre essa base foram desenvolvidos uma API em ASP.NET Core para o domínio do fórum e um frontend com Razor Pages. O resultado é uma arquitetura híbrida que demonstra modernização incremental, integração entre tecnologias e coexistência entre bancos relacionais e orientados a documentos.
 
-## Getting started
+## Funcionalidades
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- Cadastro e autenticação de usuários;
+- Proteção de senhas com BCrypt;
+- Autorização stateless com JWT;
+- Criação, listagem e exclusão de publicações;
+- Pesquisa de publicações por título e tópico;
+- Listagem das publicações do usuário autenticado;
+- Curtir e descurtir publicações;
+- Migração inicial de usuários do MySQL para o MongoDB;
+- Execução da infraestrutura com Docker Compose.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Arquitetura
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+```mermaid
+flowchart LR
+    U[Usuário] --> F[Frontend ASP.NET<br/>Razor Pages]
+    F -->|HTTP + JWT| C[API ASP.NET Core]
+    C -->|Login e cadastro| J[API Java<br/>Spring Boot]
+    C -->|Posts e curtidas| SQL[(MySQL)]
+    J -->|Usuários e autenticação| SQL
+    J -.->|Migração na inicialização| MONGO[(MongoDB)]
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/devclaudiocassimiro/projeto-capstone-ds3-sessao-c-grupo-1.git
-git branch -M main
-git push -uf origin main
+
+### Frontend ASP.NET Core
+
+O `FrontEndCSharp` contém a interface web do Constela. Ele utiliza Razor Pages e se comunica exclusivamente com a API C#.
+
+Depois do login, o token JWT é armazenado em um cookie `HttpOnly` e enviado como Bearer Token nas operações protegidas. O frontend oferece páginas para feed, cadastro, login, criação de posts, pesquisa, detalhes, curtidas e gerenciamento das publicações do usuário.
+
+### API ASP.NET Core
+
+A `APICSharp` funciona como backend principal e gateway de autenticação:
+
+- Encaminha login e cadastro para a API Java;
+- Valida os tokens JWT emitidos pelo serviço Java;
+- Gerencia posts e curtidas com Entity Framework Core;
+- Persiste o domínio do fórum no MySQL;
+- Garante que apenas o autor possa excluir sua publicação.
+
+### API Java legada modernizada
+
+A `APIJava` nasceu como uma aplicação CLI para CRUD de usuários no MySQL. Na versão atual, ela utiliza Spring Boot e Spring Security para disponibilizar:
+
+- Cadastro de usuários;
+- Autenticação com login e senha;
+- Hash de senhas com BCrypt;
+- Emissão e validação de JWT;
+- Consulta, edição e exclusão de usuários;
+- Integração simultânea com MySQL e MongoDB.
+
+## Migração de MySQL para MongoDB
+
+A migração é executada pelo componente `DataMigration`, que implementa `CommandLineRunner`. Sempre que a API Java inicia, o processo:
+
+1. Consulta os usuários armazenados no MySQL;
+2. Converte o UUID relacional para uma `String` compatível com o documento MongoDB;
+3. Verifica se o login já existe na coleção `users`;
+4. Salva no MongoDB apenas os usuários ainda não migrados.
+
+Essa abordagem torna a carga idempotente por login e evita duplicações durante reinicializações.
+
+> **Estado atual da migração:** o MySQL ainda é a fonte operacional dos usuários. Cadastro, login, consulta, alteração e exclusão continuam usando JPA/MySQL. O MongoDB recebe uma cópia na inicialização, mas ainda não existe sincronização de atualizações e exclusões. Portanto, o projeto representa uma etapa de coexistência dentro de uma migração incremental.
+
+## Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | C#, ASP.NET Core 9, Razor Pages, HTML, CSS, JavaScript e Bootstrap |
+| API do fórum | C#, ASP.NET Core 9, Entity Framework Core e Swagger/OpenAPI |
+| API de usuários | Java, Spring Boot, Spring Security, Spring Data JPA e Spring Data MongoDB |
+| Autenticação | JWT e BCrypt |
+| Bancos de dados | MySQL 8 e MongoDB 6 |
+| Infraestrutura | Docker e Docker Compose |
+
+## Estrutura do projeto
+
+```text
+.
+├── APIJava/             # Usuários, autenticação e migração para MongoDB
+├── APICSharp/           # Posts, curtidas e gateway para a API Java
+├── FrontEndCSharp/      # Interface web com Razor Pages
+├── docker-compose.yml   # MySQL, MongoDB e API Java
+└── SD3 Project.sln      # Solução dos projetos .NET
 ```
 
-## Integrate with your tools
+## Fluxo de autenticação
 
-- [ ] [Set up project integrations](https://gitlab.com/devclaudiocassimiro/projeto-capstone-ds3-sessao-c-grupo-1/-/settings/integrations)
+1. O usuário envia login e senha pelo frontend;
+2. O frontend chama `POST /api/Auth/login` na API C#;
+3. A API C# encaminha a solicitação para `POST /auth/login` na API Java;
+4. A API Java autentica o usuário no MySQL e emite um JWT;
+5. O token retorna ao frontend e é armazenado em cookie;
+6. O frontend envia o JWT para acessar os endpoints protegidos de posts;
+7. A API C# valida emissor, audiência, assinatura e validade do token.
 
-## Collaborate with your team
+## Principais endpoints
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### API Java — porta `8080`
 
-## Test and Deploy
+| Método | Endpoint | Descrição | Acesso |
+| --- | --- | --- | --- |
+| `POST` | `/auth/register` | Cadastra um usuário | Público |
+| `POST` | `/auth/login` | Autentica e retorna um JWT | Público |
+| `GET` | `/users` | Lista usuários | Protegido |
+| `GET` | `/users/{id}` | Consulta um usuário | Protegido |
+| `PUT` | `/users/{id}` | Atualiza um usuário | Protegido |
+| `DELETE` | `/users/{id}` | Exclui um usuário | Protegido |
+| `POST` | `/api/token/username` | Extrai o usuário de um token | Protegido |
 
-Use the built-in continuous integration in GitLab.
+### API C# — portas `5062` e `7049`
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| `POST` | `/api/Auth/register` | Encaminha o cadastro para a API Java |
+| `POST` | `/api/Auth/login` | Encaminha o login para a API Java |
+| `GET` | `/api/Posts` | Lista publicações e curtidas |
+| `GET` | `/api/Posts/{id}` | Retorna os detalhes de uma publicação |
+| `POST` | `/api/Posts` | Cria uma publicação |
+| `DELETE` | `/api/Posts/{id}` | Exclui uma publicação do próprio usuário |
+| `GET` | `/api/Posts/user/{username}` | Lista publicações por usuário |
+| `POST` | `/api/Posts/{id}/like` | Alterna a curtida do usuário |
+| `GET` | `/api/Posts/search` | Pesquisa por título e tópico |
 
-***
+Com exceção dos endpoints de autenticação, as rotas da API C# exigem um JWT válido.
 
-# Editing this README
+## Como executar
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Pré-requisitos
 
-## Suggestions for a good README
+- Docker e Docker Compose;
+- Java 19 ou superior;
+- Maven 3.9 ou superior;
+- .NET SDK 9.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### 1. Inicie os bancos de dados
 
-## Name
-Choose a self-explaining name for your project.
+O Compose atual deixa os serviços C# comentados. Para desenvolvimento local, inicie MySQL e MongoDB:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```bash
+docker compose up -d mysql mongo
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+As configurações de desenvolvimento utilizam:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- MySQL em `localhost:3306`, banco `sd3`;
+- MongoDB em `localhost:27017`, banco `sd3`.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### 2. Inicie a API Java
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Como a API será executada fora da rede do Docker, indique `localhost` como host do MongoDB:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+cd APIJava
+SPRING_DATA_MONGODB_HOST=localhost mvn spring-boot:run
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+A API ficará disponível em `http://localhost:8080`.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### 3. Prepare e inicie a API C#
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+A API C# espera as tabelas `posts` e `likes` no MySQL. Em uma instalação nova, é necessário criar e aplicar uma migration válida do Entity Framework antes da primeira execução.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+dotnet restore "SD3 Project.sln"
+dotnet run --project APICSharp --launch-profile https
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Endpoints disponíveis em:
 
-## License
-For open source projects, say how it is licensed.
+- `http://localhost:5062`;
+- `https://localhost:7049`;
+- Swagger em `https://localhost:7049/swagger` no ambiente de desenvolvimento.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### 4. Inicie o frontend
+
+Em outro terminal:
+
+```bash
+dotnet run --project FrontEndCSharp --launch-profile https
+```
+
+Acesse `https://localhost:7194`.
+
+## Configuração
+
+As URLs entre os serviços podem ser configuradas por variáveis de ambiente:
+
+| Variável | Serviço | Finalidade |
+| --- | --- | --- |
+| `SPRING_DATASOURCE_URL` | API Java | Conexão JDBC com o MySQL |
+| `SPRING_DATASOURCE_USERNAME` | API Java | Usuário do MySQL |
+| `SPRING_DATASOURCE_PASSWORD` | API Java | Senha do MySQL |
+| `SPRING_DATA_MONGODB_HOST` | API Java | Host do MongoDB |
+| `API_JAVA_BASE_URL` | API C# | URL da API Java |
+| `ConnectionStrings__DefaultConnection` | API C# | Conexão com o MySQL |
+| `BACKEND_HTTP_URL` | Frontend | URL HTTP da API C# |
+| `BACKEND_HTTPS_URL` | Frontend | URL HTTPS da API C# |
+
+As credenciais, chaves JWT e certificados presentes no projeto são configurações de desenvolvimento. Em um ambiente real, devem ser substituídos e fornecidos por variáveis de ambiente ou por um gerenciador de segredos.
+
+## Testes e build
+
+API Java:
+
+```bash
+cd APIJava
+mvn test
+mvn clean package
+```
+
+Projetos .NET:
+
+```bash
+dotnet restore "SD3 Project.sln"
+dotnet build "SD3 Project.sln"
+```
+
+## Próximos passos
+
+- Tornar o MongoDB a fonte principal do domínio de usuários;
+- Sincronizar criação, atualização e exclusão durante a transição;
+- Adicionar controle de versão e relatório da migração;
+- Criar uma migration inicial reproduzível para posts e curtidas;
+- Habilitar novamente a API e o frontend C# no Docker Compose;
+- Externalizar credenciais, certificados e a chave JWT;
+- Ampliar a cobertura de testes das APIs e do frontend.
+
+## Contexto acadêmico
+
+Projeto capstone desenvolvido para a disciplina de Software Development 3, com foco em modernização de legado, persistência poliglota, APIs REST, autenticação e integração entre Java e .NET.
